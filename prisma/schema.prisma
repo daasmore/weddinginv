@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Couple {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  partner1Name  String
+  partner2Name  String
+  email         String   @unique
+  passwordHash  String
+  weddingDate   DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  events      Event[]
+  guests      Guest[]
+  photos      Photo[]
+  loveStories LoveStory[]
+  settings    Setting?
+  analytics   Analytics[]
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  name      String
+  type      String   // ceremony, reception
+  date      DateTime
+  time      String
+  venueName String
+  address   String
+  mapUrl    String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([coupleId])
+}
+
+model Guest {
+  id          String     @id @default(cuid())
+  coupleId    String
+  couple      Couple     @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String?
+  email       String?
+  status      String     @default("pending")
+  maxGuests   Int        @default(1)
+  notedGuests Int        @default(1)
+  message     String?
+  respondedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  invitations Invitation[]
+  whatsappLogs WhatsappLog[]
+
+  @@index([coupleId])
+  @@index([status])
+}
+
+model Invitation {
+  id        String    @id @default(cuid())
+  guestId   String
+  guest     Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  sentAt    DateTime?
+  viewedAt  DateTime?
+  rsvpAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([token])
+  @@index([guestId])
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([coupleId])
+}
+
+model LoveStory {
+  id          String   @id @default(cuid())
+  coupleId    String
+  couple      Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  date        String?
+  title       String
+  description String?
+  order       Int      @default(0)
+
+  @@index([coupleId])
+}
+
+model WhatsappLog {
+  id          String   @id @default(cuid())
+  guestId     String
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  messageType String
+  status      String   @default("queued")
+  sentAt      DateTime?
+  errorMessage String?
+  createdAt   DateTime @default(now())
+
+  @@index([guestId])
+  @@index([status])
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  eventType String
+  ip        String?
+  userAgent String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([coupleId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model Setting {
+  id              String  @id @default(cuid())
+  coupleId        String  @unique
+  couple          Couple  @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  theme           String  @default("classic")
+  primaryColor    String  @default("#D4AF37")
+  secondaryColor  String  @default("#DCAE96")
+  musicUrl        String?
+  customDomain    String?
+  metaTitle       String?
+  metaDescription String?
+  whatsappApiKey  String?
+  whatsappPhoneId String?
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "@repo/config/tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@repo/ui/*": ["./packages/ui/src/*"]
+    }
+  }
+}
